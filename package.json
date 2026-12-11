@@ -1,0 +1,1 @@
+{"name":"deepfake-shield","private":true,"scripts":{"server":"npm start --prefix server","client":"npm run dev --prefix client","install:all":"npm i --prefix server && npm i --prefix client"}}

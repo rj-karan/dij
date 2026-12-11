@@ -9,6 +9,14 @@ DeepFake Shield lets you upload an image or video and see how strongly the detec
 - [Troubleshooting](#troubleshooting)
 - [What we trained and tested](#what-we-trained-and-tested)
 
+## Screenshots
+
+The dashboard below shows two uploads from the bundled demo files. Model Information shows the evaluation for the released checkpoints.
+
+![DeepFake Shield dashboard with analysis counts, a seven-day chart, and recent uploads](docs/screenshots/dashboard.webp)
+
+![Model Information showing training split sizes and held-out metrics for the image and video detectors](docs/screenshots/model-information.webp)
+
 ## How the pieces fit together
 
 | Part | What it does | Where it runs locally |

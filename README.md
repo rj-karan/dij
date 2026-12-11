@@ -132,6 +132,14 @@ Click the local URL printed by Vite, usually [http://localhost:5173](http://loca
 
 The three bundled images displayed **100.00% AI**. The three videos displayed **99.05%**, **97.93%**, and **97.64%**. The example ZIP includes `scores.csv` and source credits. These are selected examples for checking the setup. The [held-out results](#what-we-trained-and-tested) show performance on the evaluation sets.
 
+## Explore the workspace
+
+- **Dashboard** shows this session’s analysis counts, verdict breakdown, recent uploads, and activity over the last seven days (UTC).
+- **Forensic Reports** lets you select a completed analysis and export its score, verdict, detector method, and available clip scores as JSON.
+- **Explainable AI** explains how the verdict thresholds work and shows the recorded scores for an analysis. Use these details to interpret the model output.
+- **Model Information** shows the release model versions, dataset sizes, selected epochs, held-out metrics, and results by test source. It links to the original evaluation files in the checkpoint release.
+- **Settings** lets you choose a light or dark theme for this browser.
+
 ## Host the website on Vercel
 
 Finish the local walkthrough before hosting. The online setup needs two things.

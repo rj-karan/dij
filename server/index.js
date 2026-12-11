@@ -63,6 +63,7 @@ app.post('/api/analyze/:type', upload.single('file'), async (req, res) => {
     if (!result || !Number.isFinite(analysis.ai_percentage)) {
       return res.status(502).json({ error: 'The detector returned an invalid score.' });
     }
+    const processingSeconds = ((performance.now() - start) / 1000).toFixed(1);
     history.unshift({
       id: randomUUID(),
       name: req.file.originalname,
@@ -70,8 +71,12 @@ app.post('/api/analyze/:type', upload.single('file'), async (req, res) => {
       date: new Date().toISOString().slice(0, 10),
       result,
       aiPercentage: analysis.ai_percentage,
+      method: analysis.method,
+      calibrated: analysis.calibrated === true,
+      processingSeconds,
+      segments: analysis.segments,
     });
-    return res.json({ ...analysis, result, processingSeconds: ((performance.now() - start) / 1000).toFixed(1) });
+    return res.json({ ...analysis, result, processingSeconds });
   } catch (error) {
     const timedOut = error.name === 'TimeoutError';
     return res.status(timedOut ? 504 : 502).json({

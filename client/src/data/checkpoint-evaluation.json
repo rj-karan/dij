@@ -1,0 +1,79 @@
+{
+  "image": {
+    "name": "OpenFake SwinV2",
+    "dataset": "So-Fake-Set",
+    "repo": "saberzl/So-Fake-Set",
+    "revision": "c041015e5480233431a1857c89753db332c3a4ab",
+    "base_model": "bendavidsteel/openfake-swinv2-base",
+    "best_epoch": 1,
+    "validation_roc_auc": 1.0,
+    "split_sizes": {
+      "train": 256,
+      "validation": 64,
+      "calibration": 64,
+      "test": 160
+    },
+    "pretrained_validation_roc_auc": 1.0,
+    "held_out_test": {
+      "count": 160,
+      "roc_auc": 1.0,
+      "average_precision": 1.0,
+      "brier_score": 2.3355467845089102e-09,
+      "accuracy_at_50": 1.0,
+      "false_positive_rate_at_50": 0.0,
+      "false_negative_rate_at_50": 0.0,
+      "verdict_coverage": 1.0,
+      "accuracy_on_decided": 1.0,
+      "by_source": {
+        "fake/sd-3.5-face": {
+          "count": 48,
+          "accuracy_at_50": 1.0
+        },
+        "fake/stylegan2": {
+          "count": 32,
+          "accuracy_at_50": 1.0
+        },
+        "real/so-fake-set": {
+          "count": 80,
+          "accuracy_at_50": 1.0
+        }
+      }
+    }
+  },
+  "video": {
+    "name": "VideoMAE",
+    "dataset": "ComGenVid",
+    "repo": "OmerXYZ/comgenvid",
+    "revision": "17f9ab6c548d9a30f5b22c09e17daee74536b653",
+    "base_model": "MCG-NJU/videomae-base-finetuned-kinetics",
+    "best_epoch": 3,
+    "validation_roc_auc": 0.9305555555555556,
+    "split_sizes": {
+      "train": 144,
+      "validation": 48,
+      "calibration": 48,
+      "test": 128
+    },
+    "held_out_test": {
+      "count": 128,
+      "roc_auc": 0.884765625,
+      "average_precision": 0.8818091130538446,
+      "brier_score": 0.1427844172638107,
+      "accuracy_at_50": 0.765625,
+      "false_positive_rate_at_50": 0.1875,
+      "false_negative_rate_at_50": 0.28125,
+      "verdict_coverage": 0.8125,
+      "accuracy_on_decided": 0.8653846153846154,
+      "by_source": {
+        "fake/sora": {
+          "count": 64,
+          "accuracy_at_50": 0.71875
+        },
+        "real/msvd": {
+          "count": 64,
+          "accuracy_at_50": 0.8125
+        }
+      }
+    }
+  }
+}

@@ -46,7 +46,7 @@ npm run server
 npm run client
 ```
 
-Open the URL Vite prints. Extract the example ZIP separately, then upload a file on the Image Analysis or Video Analysis page. Its included `scores.csv` records the measured score for each example. Those files were picked because they scored highly. Use them to check that the app is wired up and use the held-out results below to judge performance on the test sets.
+Open the URL Vite prints. Extract the example ZIP separately, then upload a file on the Image Analysis or Video Analysis page. Its included `scores.csv` records the measured score for each example. All three images displayed 100.00% AI. The three videos displayed 99.05%, 97.93%, and 97.64%. These files were selected for high scores. Use them to check that the app is wired up and use the held-out results below to judge performance on the test sets.
 
 The detector can run on CPU. It automatically uses CUDA when available. If the checkpoint paths are omitted, it downloads the original OpenFake weights for images and uses sampled image frames for video.
 

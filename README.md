@@ -2,6 +2,7 @@
 
 DeepFake Shield lets you upload an image or video and see how strongly the detector thinks it was AI-generated. The website also shows recent checks and a dashboard. You can run the entire app on your computer. For an online demo, you can host the website on Vercel and run the detector and API on a separate server.
 
+- [One-command CachyOS setup](#one-command-cachyos-setup)
 - [Run it on your computer](#run-it-on-your-computer)
 - [Test it with example files](#test-it-with-example-files)
 - [Host the website on Vercel](#host-the-website-on-vercel)
@@ -17,6 +18,31 @@ DeepFake Shield lets you upload an image or video and see how strongly the detec
 | Detector (`detector/`) | Opens the image or video, runs the saved model, and returns a score | Python at `127.0.0.1:8001` |
 
 When you upload a file, the request goes **browser → Vite → Express API → Python detector**. The result comes back along the same route. The Vite development server already forwards requests beginning with `/api` to port 8000. Express already knows to contact Python on port 8001. The browser only needs the address that Vite prints.
+
+## One-command CachyOS setup
+
+Open a normal terminal in your CachyOS desktop session. If you need Git, install it with `sudo pacman -S --needed git`. Then run:
+
+```sh
+git clone https://github.com/rj-karan/dij.git
+cd dij
+./cachyos.sh up
+```
+
+The script installs missing system tools through Pacman, installs the app dependencies into the checkout, and downloads both GitHub release ZIPs. It verifies their SHA-256 checksums before extracting them. The checkpoint ZIP is about **693 MB (661 MiB)**, and the example ZIP is about **8.8 MB**. The detector runs on CPU with the saved checkpoints. Keep several GB of free disk space for the downloads, unpacked weights, and dependencies.
+
+The app runs in the background through your systemd user session. When the script finishes, open [http://127.0.0.1:5173](http://127.0.0.1:5173/). The smoke test uploads an image and a video through the local website’s API and checks both calibrated model responses. You can see the two uploads in **Analysis History**.
+
+| Command | What it does |
+| --- | --- |
+| `./cachyos.sh install` | Install dependencies and download the release files. |
+| `./cachyos.sh start` | Start the installed app. |
+| `./cachyos.sh test` | Run the image and video smoke test again. |
+| `./cachyos.sh status` | Show which services are running. |
+| `./cachyos.sh logs` | Follow the logs. Press Ctrl+C to exit the log viewer. |
+| `./cachyos.sh stop` | Stop the app. |
+
+To upload an example yourself, choose **Image Analysis** and select `detector/models/cachyos-colab-v1/examples/images/so-fake-7.jpg`. For video, choose **Video Analysis** and select `detector/models/cachyos-colab-v1/examples/videos/genstate-ai-5a7d016de2.mp4`. Click the Analyze button after selecting the file.
 
 ## Run it on your computer
 
@@ -54,7 +80,7 @@ Download both files from the [GitHub release](https://github.com/rj-karan/dij/re
 
 | Download | What to do with it |
 | --- | --- |
-| [Checkpoint ZIP](https://github.com/rj-karan/dij/releases/download/colab-checkpoints-v1/DeepFakeShield_Colab_Checkpoints_2026-12-11.zip) | Extract it into `detector/models`. It is about 693 MB and contains the weights the Python detector needs. |
+| [Checkpoint ZIP](https://github.com/rj-karan/dij/releases/download/colab-checkpoints-v1/DeepFakeShield_Colab_Checkpoints_2026-12-11.zip) | Extract it into `detector/models`. It is about 693 MB (661 MiB) and contains the weights the Python detector needs. |
 | [Example media ZIP](https://github.com/rj-karan/dij/releases/download/colab-checkpoints-v1/DeepFakeShield_AI_Examples.zip) | Extract it anywhere you can browse to when choosing a file to upload. |
 
 If you saved both ZIPs in your Downloads folder, run these commands from `dij`. If they are elsewhere, use the file paths shown in your file manager. In WSL, your Windows downloads are typically under `/mnt/c/Users/<your-Windows-user>/Downloads`.

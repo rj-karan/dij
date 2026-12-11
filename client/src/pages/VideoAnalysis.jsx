@@ -13,7 +13,7 @@ export default function VideoAnalysis() {
   return <div className="grid2">
     <div className="card">
       {!file ? <Drop accept=".mp4,.mov,.avi,.webm,.mkv" label="MP4, MOV, AVI, WebM or MKV" onFile={pick}/> : <>
-        {url && <video src={url} controls style={{ width: '100%', borderRadius: 14 }}/>}
+        {url && <video src={url} controls style={{ width: '100%', borderRadius: 6 }}/>}
         <p className="mu">{file.name} · {(file.size / 1e6).toFixed(1)} MB</p>
         <div className="row">
           <button className="btn" disabled={busy} onClick={() => { setSelected(0); run(); }}>
@@ -38,7 +38,7 @@ export default function VideoAnalysis() {
           <div className="frames">
             {clips.map((clip, index) => <button
               key={clip.start_seconds} className={index === selected ? 'sel' : ''}
-              style={{ height: `${Math.max(5, clip.ai_percentage)}%`, background: '#00D4C7' }}
+              style={{ height: `${Math.max(5, clip.ai_percentage)}%` }}
               onClick={() => setSelected(index)} aria-label={`Clip at ${clip.start_seconds}s`}
             />)}
           </div>
@@ -48,7 +48,7 @@ export default function VideoAnalysis() {
               <XAxis dataKey="start_seconds" unit="s" stroke="#94A3B8"/>
               <YAxis domain={[0, 100]} unit="%" stroke="#94A3B8"/>
               <Tooltip/>
-              <Line dataKey="ai_percentage" name="AI score (%)" stroke="#00D4C7" strokeWidth={2}/>
+              <Line dataKey="ai_percentage" name="AI score (%)" stroke="var(--chart-primary)" strokeWidth={2}/>
             </LineChart>
           </ResponsiveContainer>
         </>}

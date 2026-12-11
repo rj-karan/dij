@@ -1,17 +1,121 @@
-import {useEffect,useState} from 'react';
-import {AreaChart,Area,XAxis,YAxis,Tooltip,ResponsiveContainer,PieChart,Pie,Cell} from 'recharts';
-import {Layers,ShieldCheck,AlertTriangle,Clock} from 'lucide-react';
-import {api} from '../api';import {Badge,tone,hex} from './parts';
-export default function Dashboard({go}){
- const [s,setS]=useState();const [h,setH]=useState([]);
- useEffect(()=>{api.stats().then(setS);api.history().then(setH)},[]);
- if(!s)return <p className="mu">Loading… make sure the API is running on port 8000.</p>;
- const dist=Object.entries(h.reduce((a,x)=>{const t=tone(x.result);a[t]=(a[t]||0)+1;return a},{})).map(([k,v])=>({k,v}));
- const cards=[['Total media analyzed',s.total,Layers,'#3678F6'],['Likely real media',s.authentic,ShieldCheck,'#22C55E'],['Likely AI-generated media',s.suspicious,AlertTriangle,'#F59E0B'],['Pending analysis',s.pending,Clock,'#00D4C7']];
- return <><div className="hero"><h2>Welcome to DeepFake Shield</h2><div className="mu">Advanced AI-powered synthetic media detection and forensic intelligence.</div>
-  <div className="row"><button className="btn" onClick={()=>go(1)}>Analyze an image</button><button className="btn o" onClick={()=>go(2)}>Analyze a video</button></div></div>
-  <div className="grid4">{cards.map(([l,v,Ic,c])=><div className="card stat lift" key={l}><div className="ico" style={{background:c+'22',color:c}}><Ic size={22}/></div><div><b className="big">{v}</b><span className="mu">{l}</span></div></div>)}</div>
-  <div className="grid3"><div className="card"><h3>Analysis activity</h3><ResponsiveContainer height={220}><AreaChart data={s.activity}><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3678F6" stopOpacity=".5"/><stop offset="1" stopColor="#3678F6" stopOpacity="0"/></linearGradient></defs><XAxis dataKey="day" stroke="#94A3B8"/><YAxis stroke="#94A3B8"/><Tooltip/><Area dataKey="n" stroke="#00D4C7" strokeWidth={2} fill="url(#g)"/></AreaChart></ResponsiveContainer></div>
-  <div className="card"><h3>Detection results</h3><ResponsiveContainer height={220}><PieChart><Pie data={dist} dataKey="v" nameKey="k" innerRadius={55} outerRadius={85} paddingAngle={3} stroke="none">{dist.map(d=><Cell key={d.k} fill={hex[d.k]}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer></div></div>
-  <div className="grid3"><div className="card"><h3>Recent analysis</h3><table><thead><tr><th>File</th><th>Type</th><th>Date</th><th>Result</th><th>AI score</th></tr></thead><tbody>{h.slice(0,6).map(x=><tr key={x.id}><td>{x.name}</td><td>{x.type}</td><td>{x.date}</td><td><Badge r={x.result}/></td><td>{x.aiPercentage}%</td></tr>)}</tbody></table></div>
-  <div className="card feed"><h3>Recent forensic activity</h3>{h.length ? h.slice(0,4).map(record=><div key={record.id}>{record.name} · {record.result}</div>) : <p className="mu">No analyses yet.</p>}</div></div></>}
+import { useEffect, useState } from 'react';
+import { ArrowRight, Film, Image } from 'lucide-react';
+import { api } from '../api';
+import { Badge } from './parts';
+
+const count = new Intl.NumberFormat();
+
+export default function Dashboard({ go }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([api.stats(), api.history()])
+      .then(([stats, history]) => {
+        if (mounted) setData({ stats, history });
+      })
+      .catch(() => {
+        if (mounted) setError('Could not load the dashboard. Check that the API is running and reload the page.');
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  if (error) return <p className="sim" role="alert">{error}</p>;
+  if (!data) return <p className="mu" role="status">Loading dashboard…</p>;
+
+  const { stats, history } = data;
+  const inconclusive = Math.max(0, stats.total - stats.authentic - stats.suspicious);
+  const realEnd = stats.total ? 100 * stats.authentic / stats.total : 0;
+  const aiEnd = stats.total ? 100 * (stats.authentic + stats.suspicious) / stats.total : 0;
+  const activityPeak = Math.max(1, ...stats.activity.map(day => day.n));
+  const metrics = [
+    ['Likely real', stats.authentic, 'var(--chart-primary)'],
+    ['Likely AI-generated', stats.suspicious, 'var(--chart-secondary)'],
+    ['Inconclusive', inconclusive, 'var(--chart-track)'],
+  ];
+
+  return (
+    <>
+      <div className="dashboard-grid">
+        <section className="card dashboard-card" aria-labelledby="result-breakdown">
+          <h2 id="result-breakdown">Analysis breakdown</h2>
+          <div className="breakdown">
+            <div
+              className="donut"
+              style={{ '--real-end': `${realEnd}%`, '--ai-end': `${aiEnd}%` }}
+            >
+              <div className="donut-label">
+                <strong>{count.format(stats.total)}</strong>
+                <span>Analyzed</span>
+              </div>
+            </div>
+            <dl className="metric-list">
+              {metrics.map(([label, value, color]) => (
+                <div key={label}>
+                  <dt><span className="metric-dot" style={{ background: color }} />{label}</dt>
+                  <dd>{count.format(value)}</dd>
+                </div>
+              ))}
+              <div className="pending-metric">
+                <dt>Pending analysis</dt>
+                <dd>{count.format(stats.pending)}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+        <section className="card dashboard-card" aria-labelledby="analysis-activity">
+          <div className="section-heading">
+            <h2 id="analysis-activity">Analysis activity</h2>
+            <span className="mu">Last 7 days</span>
+          </div>
+          <dl className="activity">
+            {stats.activity.map(day => (
+              <div key={day.day}>
+                <dt>{day.day}</dt>
+                <dd>
+                  <span className="activity-track" aria-hidden="true">
+                    <span style={{ width: `${100 * day.n / activityPeak}%` }} />
+                  </span>
+                  <span className="activity-count">{count.format(day.n)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+
+      <section className="card records-card" aria-labelledby="recent-analysis">
+        <div className="section-heading">
+          <h2 id="recent-analysis">Recent analysis</h2>
+          <button className="text-button" onClick={() => go(3)}>
+            View history <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+        {history.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">File</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Result</th><th scope="col" className="numeric">AI score</th></tr>
+              </thead>
+              <tbody>
+                {history.slice(0, 6).map(record => {
+                  const FileIcon = record.type === 'Video' ? Film : Image;
+                  return (
+                    <tr key={record.id}>
+                      <td><span className="file-cell"><span className="file-icon"><FileIcon size={15} aria-hidden="true" /></span>{record.name}</span></td>
+                      <td>{record.type}</td>
+                      <td>{record.date}</td>
+                      <td><Badge r={record.result} /></td>
+                      <td className="numeric">{record.aiPercentage}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="table-empty mu">No analyses yet. Choose Analyze image or Analyze video to get started.</p>}
+      </section>
+    </>
+  );
+}
